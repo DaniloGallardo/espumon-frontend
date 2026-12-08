@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión El Espumón | Entrega y cobro</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+  <div class="d-md-flex">
+    <!-- Menú lateral según el rol (lo dibuja interno.js) -->
+    <nav id="menuLateral" class="menu-lateral bg-espumon flex-shrink-0 no-imprimir" aria-label="Menú de gestión"></nav>
+
+    <main class="flex-grow-1 p-3 p-lg-4">
+      <div id="barraSuperior" class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 no-imprimir"></div>
+      <div id="mensajes" class="no-imprimir"></div>
+
+      <form id="formBuscar" class="d-flex gap-2 mb-3" novalidate>
+        <input type="text" id="buscar" class="form-control form-control-lg" placeholder="Código del pedido (o celular / nombre del cliente)" autocomplete="off">
+        <button class="btn btn-espumon btn-grande px-4">Buscar</button>
+      </form>
+      <div id="listaPendientes"></div>
+      <div id="detalle"></div>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/datos.js"></script>
+  <script src="js/interno.js"></script>
+  <script>
+    iniciarPagina("entrega.html", "Entrega y cobro");
+
+    // ----- Entrega y cobro (HU08) -----
+    let datos = leerDatos();
+    let actual = null;      // pedido elegido
+    let sinNota = false;    // se buscó por nombre o celular
+
+    document.getElementById("formBuscar").addEventListener("submit", function (e) {
+      e.preventDefault();
+      datos = leerDatos();
+      const texto = document.getElementById("buscar").value.trim();
+      document.getElementById("detalle").innerHTML = "";
+      document.getElementById("listaPendientes").innerHTML = "";
+      if (texto === "") return;
+
+      const porCodigo = buscarPedido(datos, texto);
+      if (porCodigo) { sinNota = false; mostrar(porCodigo); return; }
+
+      // Cliente sin nota: buscar por celular o parte del nombre
+      const t = texto.toLowerCase();
+      const clientes = datos.clientes.filter(c => c.nombre.toLowerCase().includes(t) || c.celular.includes(t)).map(c => c.id);
+      const pendientes = datos.pedidos.filter(p => clientes.includes(p.cliente) && p.estado !== "Entregado");
+      if (pendientes.length === 0) {
+        avisar("No encontramos pedidos pendientes con ese código, celular o nombre.", "warning");
+        return;
+      }
+      sinNota = true;
+      document.getElementById("listaPendientes").innerHTML = `
+        <div class="card mb-3"><div class="card-body">
+          <div class="fw-semibold mb-2">Pedidos pendientes encontrados: confírmalos con el cliente</div>
+          <div class="list-group">${pendientes.map(p => {
+            const c = buscarCliente(datos, p.cliente);
+            return `<button type="button" class="list-group-item list-group-item-action" onclick="elegir('${p.codigo}')">
+              <strong>${p.codigo}</strong> · Titular: ${c.nombre} · Dejado: ${fechaCorta(p.recibido)} · ${soles(p.total)} ·
+              ${pagado(p) >= p.total ? "Pagado" : "Pago pendiente"} · ${p.estante ? "Estante " + p.estante : p.estado}</button>`;
+          }).join("")}</div>
+        </div></div>`;
+    });
+
+    function elegir(codigo) {
+      document.getElementById("listaPendientes").innerHTML = "";
+      mostrar(buscarPedido(datos, codigo));
+    }
+
+    function mostrar(p) {
+      actual = p;
+      const c = buscarCliente(datos, p.cliente);
+      const kg = PRECIOS[p.servicio].unidad === "kg";
+      const fila = (a, b) => `<div class="d-flex justify-content-between border-bottom py-1 gap-3"><span>${a}</span><span class="text-end">${b}</span></div>`;
+      const listo = p.estado === "Listo para recoger" || p.estado === "En almacén";
+
+      let aviso = "";
+      if (p.estado === "Entregado") aviso = `<div class="alert alert-info">Este pedido ya fue entregado el ${fechaLarga(p.fechaEntrega)}.</div>`;
+      else if (!listo) aviso = `<div class="alert alert-warning">Este pedido todavía está <strong>${p.estado}</strong>; aún no se puede entregar.</div>`;
+
+      document.getElementById("detalle").innerHTML = `${aviso}
+        <div class="row g-3">
+          <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+            <h2 class="h5 fw-bold">Pedido ${p.codigo}</h2>
+            ${fila("Titular", c.nombre)}
+            ${fila("Dejado / recojo", fechaCorta(p.recibido) + " / " + fechaCorta(p.recojo) + " · " + p.turno)}
+            ${fila("Servicio", p.servicio + " · " + unidad(p))}
+            ${kg ? fila("Peso ahora (kg)", '<input type="number" id="pesoAhora" class="form-control form-control-sm text-end" style="width:100px" step="0.1" min="0">') : ""}
+            ${kg ? '<div id="diferencia" class="small py-1 border-bottom text-secondary">Vuelve a pesar la ropa y escribe el peso.</div>' : ""}
+            ${fila("Estante", "<strong>" + (p.estante || "—") + "</strong>")}
+            ${fila("Observaciones", p.observaciones || "Ninguna")}
+          </div></div></div>
+          <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+            <h2 class="h5 fw-bold">Cobro</h2>
+            ${fila(p.servicio, soles(p.total))}
+            ${fila("Almacenamiento", soles(cobroAlmacen(p)))}
+            ${fila("Ya pagó", "− " + soles(pagado(p)))}
+            <div class="fw-semibold mt-2 mb-1">Medio de pago</div>
+            <div class="d-flex gap-2 flex-wrap mb-2">
+              ${["Efectivo", "Yape", "Plin", "Tarjeta"].map((m, i) => `<input type="radio" class="btn-check" name="medio" id="m${i}" value="${m}" ${i === 0 ? "checked" : ""}><label class="btn btn-opcion" for="m${i}">${m}${m === "Tarjeta" ? " (+5 %)" : ""}</label>`).join("")}
+            </div>
+            <div class="d-flex justify-content-between align-items-center"><span class="fw-semibold">Total a cobrar</span><span class="fs-3 fw-bold" id="aCobrar"></span></div>
+            <div class="small text-secondary" id="conTarjeta"></div>
+            <div id="alertaPeso"></div>
+          </div></div></div>
+        </div>
+        <div class="mt-3">
+          <div class="form-check ${sinNota ? "" : "d-none"}">
+            <input class="form-check-input" type="checkbox" id="confirmo">
+            <label class="form-check-label" for="confirmo">Confirmé titular, día y monto con el cliente</label>
+          </div>
+          <button class="btn btn-espumon btn-grande mt-2 px-4" id="btnEntregar" onclick="registrarEntrega()">Registrar entrega</button>
+        </div>`;
+
+      if (!listo) document.getElementById("btnEntregar").disabled = true;
+      document.querySelectorAll("input[name=medio]").forEach(r => r.addEventListener("change", actualizar));
+      if (kg) document.getElementById("pesoAhora").addEventListener("input", actualizar);
+      if (sinNota) document.getElementById("confirmo").addEventListener("change", actualizar);
+      actualizar();
+    }
+
+    function montoBase(p) {
+      return Math.max(0, p.total + cobroAlmacen(p) - pagado(p));
+    }
+
+    function actualizar() {
+      const p = actual;
+      const medio = document.querySelector("input[name=medio]:checked").value;
+      const base = montoBase(p);
+      const recargo = recargoTarjeta(base, medio);
+      document.getElementById("aCobrar").textContent = soles(base + recargo);
+      document.getElementById("conTarjeta").textContent = base >= 20 ? "Con tarjeta: " + soles(base * 1.05) : "";
+
+      let bloquear = !(p.estado === "Listo para recoger" || p.estado === "En almacén");
+      const kg = PRECIOS[p.servicio].unidad === "kg";
+      if (kg) {
+        const peso = parseFloat(document.getElementById("pesoAhora").value);
+        const dif = document.getElementById("diferencia");
+        const alerta = document.getElementById("alertaPeso");
+        alerta.innerHTML = "";
+        if (peso > 0) {
+          const d = peso - p.cantidad;
+          const pct = d / p.cantidad * 100;
+          dif.textContent = "Peso al recibir: " + p.cantidad.toFixed(1) + " kg · Diferencia: " + d.toFixed(1) + " kg (" + pct.toFixed(1) + " %)";
+          if (d < 0 && Math.abs(d) > p.cantidad * MARGEN_PESO) {
+            dif.className = "small py-1 border-bottom text-danger fw-semibold";
+            alerta.innerHTML = `<div class="alert alert-danger mt-2 mb-0 small">La diferencia supera el margen de 7 %: revisa la bolsa con el cliente.
+              <div class="form-check mt-1"><input class="form-check-input" type="checkbox" id="revise" onchange="actualizar()"><label class="form-check-label" for="revise">Ya revisé la bolsa con el cliente</label></div></div>`;
+            bloquear = true;
+          } else {
+            dif.className = "small py-1 border-bottom text-success";
+            dif.textContent += " · dentro del margen";
+          }
+        } else {
+          bloquear = true;
+        }
+      }
+      const revise = document.getElementById("revise");
+      if (revise && revise.checked) bloquear = false;
+      if (sinNota && !document.getElementById("confirmo").checked) bloquear = true;
+      document.getElementById("btnEntregar").disabled = bloquear;
+    }
+
+    function registrarEntrega() {
+      const p = buscarPedido(datos, actual.codigo);
+      const medio = document.querySelector("input[name=medio]:checked").value;
+      const base = montoBase(p);
+      if (base > 0) p.pagos.push({ fecha: hoyISO(), monto: base, medio, recargo: recargoTarjeta(base, medio) });
+      const peso = document.getElementById("pesoAhora");
+      if (peso) p.pesoEntrega = parseFloat(peso.value);
+      p.estado = "Entregado";
+      p.fechaEntrega = hoyISO();
+      guardarDatos(datos);
+      document.getElementById("detalle").innerHTML = "";
+      document.getElementById("buscar").value = "";
+      avisar(`Entrega registrada: <strong>${p.codigo}</strong>. Se cobró ${soles(base + recargoTarjeta(base, medio))} con ${medio}.`);
+    }
+
+  </script>
+</body>
+</html>

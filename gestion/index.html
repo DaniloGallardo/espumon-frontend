@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión El Espumón | Ingreso</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body class="d-flex align-items-center min-vh-100">
+  <main class="container" style="max-width: 460px">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold text-espumon">Gestión El Espumón</h1>
+        <p class="text-secondary">Elige tu puesto para entrar.</p>
+        <div class="alert alert-info small">Versión de prueba: en la versión final cada persona entra con su usuario y contraseña, y solo ve los módulos de su puesto.</div>
+        <div class="d-grid gap-2">
+          <button class="btn btn-espumon btn-grande" onclick="entrar('recepcion')">Recepción <span class="fw-normal">(Rosa P.)</span></button>
+          <button class="btn btn-espumon btn-grande" onclick="entrar('lavado')">Lavado <span class="fw-normal">(Jorge S.)</span></button>
+          <button class="btn btn-espumon btn-grande" onclick="entrar('admin')">Administración <span class="fw-normal">(Elena V.)</span></button>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between small">
+          <a href="../index.html">Ir a la web pública</a>
+          <a href="#" onclick="reiniciarPrueba()">Reiniciar datos de prueba</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="../js/datos.js"></script>
+  <script src="js/interno.js"></script>
+  <script>
+    leerDatos(); // carga los pedidos de ejemplo la primera vez
+    function entrar(rol) {
+      try { localStorage.setItem("espumon_rol", rol); } catch (e) { }
+      location.href = rol === "lavado" ? "cola.html" : (rol === "admin" ? "resumen.html" : "registrar.html");
+    }
+    function reiniciarPrueba() {
+      if (confirm("¿Volver a los pedidos de ejemplo?")) { reiniciarDatos(); alert("Listo: se cargaron los pedidos de ejemplo."); }
+    }
+  </script>
+</body>
+</html>
