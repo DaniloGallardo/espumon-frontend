@@ -1,0 +1,184 @@
+/* =========================================================
+   El Espumón - estilos propios (se usan junto con Bootstrap 5)
+   Tamaños en rem para que el texto crezca con el zoom del celular.
+   ========================================================= */
+
+:root {
+  --espumon: #1f3a5f;        /* azul de la marca */
+  --espumon-claro: #2f5a8f;
+  --fondo: #f4f7fb;
+  --whatsapp: #1f8f4e;
+}
+
+body {
+  background-color: var(--fondo);
+  font-size: 1.05rem;         /* un poco más grande para personas mayores */
+}
+
+/* ---------- Colores de la marca ---------- */
+.bg-espumon { background-color: var(--espumon); }
+.text-espumon { color: var(--espumon); }
+
+.btn-espumon {
+  background-color: var(--espumon);
+  border-color: var(--espumon);
+  color: #fff;
+}
+.btn-espumon:hover,
+.btn-espumon:focus {
+  background-color: var(--espumon-claro);
+  border-color: var(--espumon-claro);
+  color: #fff;
+}
+.btn-outline-espumon {
+  border: 2px solid var(--espumon);
+  color: var(--espumon);
+  background: #fff;
+}
+.btn-outline-espumon:hover {
+  background-color: var(--espumon);
+  color: #fff;
+}
+.btn-whatsapp {
+  background-color: var(--whatsapp);
+  border-color: var(--whatsapp);
+  color: #fff;
+}
+.btn-whatsapp:hover { background-color: #17703c; color: #fff; }
+
+.table-espumon th {
+  background-color: var(--espumon);
+  color: #fff;
+}
+
+/* ---------- Web pública ---------- */
+.contenedor-publico { max-width: 720px; }
+
+/* Botones grandes, fáciles de tocar (mínimo 44 px, WCAG 2.5.5) */
+.btn-grande {
+  min-height: 48px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Botón flotante de WhatsApp */
+.whatsapp-flotante {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  border-radius: 50rem;
+  padding: 0.7rem 1.2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 1000;
+}
+
+/* Portada del inicio */
+.portada {
+  background: linear-gradient(135deg, var(--espumon), var(--espumon-claro));
+  color: #fff;
+  border-radius: 1rem;
+}
+
+/* Barra de estados del pedido */
+.estados {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.estados li {
+  flex: 1;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6c757d;
+  position: relative;
+}
+.estados li .punto {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid #adb5bd;
+  background: #fff;
+  margin: 0 auto 4px;
+}
+.estados li.hecho { color: var(--espumon); font-weight: 600; }
+.estados li.hecho .punto {
+  background: var(--espumon);
+  border-color: var(--espumon);
+}
+
+/* Cajas grises para fotos que aún faltan */
+.foto-pendiente {
+  background: #e9ecef;
+  border: 2px dashed #adb5bd;
+  border-radius: 0.5rem;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* ---------- Web interna ---------- */
+.menu-lateral {
+  min-height: 100vh;
+  width: 230px;
+}
+.menu-lateral .nav-link {
+  color: #dbe4f0;
+  border-radius: 0.4rem;
+  padding: 0.7rem 0.9rem;
+}
+.menu-lateral .nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.menu-lateral .nav-link.active { background: #fff; color: var(--espumon); font-weight: 600; }
+
+@media (max-width: 767px) {
+  .menu-lateral { min-height: auto; width: 100%; }
+}
+
+/* Tarjetas de cifras del resumen */
+.cifra { font-size: 2rem; font-weight: 700; color: var(--espumon); line-height: 1.1; }
+
+/* Botones de la tableta del operario: grandes para usarlos con las manos húmedas */
+.btn-tableta {
+  min-height: 52px;
+  min-width: 110px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Botones de opción (turno, pago, medio de pago) */
+.btn-check:checked + .btn-opcion {
+  background-color: var(--espumon);
+  border-color: var(--espumon);
+  color: #fff;
+}
+.btn-opcion {
+  border: 2px solid var(--espumon);
+  color: var(--espumon);
+  min-height: 44px;
+}
+
+/* Nota de venta y etiqueta */
+.etiqueta {
+  border: 2px dashed #6c757d;
+  border-radius: 0.5rem;
+}
+.codigo-grande {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Al imprimir la nota solo sale la nota y la etiqueta */
+@media print {
+  .no-imprimir { display: none !important; }
+  body { background: #fff; }
+}
+
+/* La opción elegida se mantiene oscura aunque el mouse siga encima */
+.btn-opcion:hover { background-color: #e8eef6; color: var(--espumon); border-color: var(--espumon); }
+.btn-check:checked + .btn-opcion:hover { background-color: var(--espumon-claro); color: #fff; }
