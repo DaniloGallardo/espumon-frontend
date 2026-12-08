@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Espumón | Cotizar teñido</title>
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- Menú: en el celular se abre con el botón de tres rayas -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-espumon">
+    <div class="container contenedor-publico">
+      <a class="navbar-brand fw-bold" href="index.html">El Espumón</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="servicios.html">Servicios y precios</a></li>
+          <li class="nav-item"><a class="nav-link" href="horario.html">Horario y contacto</a></li>
+          <li class="nav-item"><a class="nav-link" href="consultar.html">Consultar mi pedido</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="cotizar.html">Cotizar teñido</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container contenedor-publico my-4 flex-grow-1">
+
+    <nav aria-label="Ruta"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Inicio</a></li><li class="breadcrumb-item active" aria-current="page">Cotizar teñido</li></ol></nav>
+    <h1 class="h3 fw-bold text-espumon">Cotizar teñido</h1>
+    <p>Cuéntanos qué prenda quieres teñir. Te responderemos por WhatsApp con el precio y el tiempo.</p>
+
+    <form id="formCotizar" novalidate class="mb-5">
+      <div class="mb-3">
+        <label for="prenda" class="form-label fw-semibold">Tipo de prenda *</label>
+        <select id="prenda" class="form-select form-select-lg">
+          <option value="">Selecciona…</option>
+          <option>Polo o camisa</option>
+          <option>Pantalón o jean</option>
+          <option>Casaca o polera</option>
+          <option>Otra prenda</option>
+        </select>
+        <div class="invalid-feedback">Elige el tipo de prenda.</div>
+      </div>
+      <div class="mb-3">
+        <label for="color" class="form-label fw-semibold">Color deseado *</label>
+        <input type="text" id="color" class="form-control form-control-lg" placeholder="Ejemplo: azul marino">
+        <div class="invalid-feedback">Escribe el color que quieres.</div>
+      </div>
+      <button type="submit" class="btn btn-whatsapp btn-grande w-100">Enviar por WhatsApp</button>
+      <p class="small text-secondary mt-2">Solo dos datos. En el chat puedes adjuntar una foto de la prenda.</p>
+    </form>
+
+  </main>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a class="btn btn-whatsapp whatsapp-flotante fw-bold" href="https://wa.me/51902848088?text=Hola%2C%20quisiera%20hacer%20una%20consulta" target="_blank" rel="noopener">WhatsApp</a>
+
+  <!-- Pie de página -->
+  <footer class="bg-espumon text-white text-center py-3 small">
+    Lavandería El Espumón · Av. Sucre 927, Pueblo Libre, Lima<br>
+    <a class="link-light" href="gestion/index.html">Acceso del personal</a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script>
+    // Pedir una cotización de teñido por WhatsApp (HU07)
+    document.getElementById("formCotizar").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const prenda = document.getElementById("prenda");
+      const color = document.getElementById("color");
+      let valido = true;
+
+      if (prenda.value === "") { prenda.classList.add("is-invalid"); valido = false; }
+      else { prenda.classList.remove("is-invalid"); }
+
+      if (color.value.trim() === "") { color.classList.add("is-invalid"); valido = false; }
+      else { color.classList.remove("is-invalid"); }
+
+      if (!valido) return; // no se abre WhatsApp si falta un dato
+
+      const mensaje = "Hola, quisiera cotizar un teñido.\nPrenda: " + prenda.value +
+        "\nColor deseado: " + color.value.trim() + "\n(Adjunto una foto de la prenda)";
+      window.open(enlaceWhatsApp(WHATSAPP_LOCAL, mensaje), "_blank");
+    });
+  </script>
+</body>
+</html>

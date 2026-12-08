@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Espumón | Consultar mi pedido</title>
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- Menú: en el celular se abre con el botón de tres rayas -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-espumon">
+    <div class="container contenedor-publico">
+      <a class="navbar-brand fw-bold" href="index.html">El Espumón</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="servicios.html">Servicios y precios</a></li>
+          <li class="nav-item"><a class="nav-link" href="horario.html">Horario y contacto</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="consultar.html">Consultar mi pedido</a></li>
+          <li class="nav-item"><a class="nav-link" href="cotizar.html">Cotizar teñido</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container contenedor-publico my-4 flex-grow-1">
+
+    <nav aria-label="Ruta"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Inicio</a></li><li class="breadcrumb-item active" aria-current="page">Consultar pedido</li></ol></nav>
+    <h1 class="h3 fw-bold text-espumon">Consultar mi pedido</h1>
+    <p>Ingresa el código que aparece en tu nota de venta.</p>
+
+    <form id="formConsulta" class="mb-3" novalidate>
+      <label for="codigo" class="form-label fw-semibold">Código del pedido</label>
+      <input type="text" id="codigo" class="form-control form-control-lg text-uppercase mb-1" placeholder="Ejemplo: ESP-7KQ2XM" autocomplete="off">
+      <div id="ayudaCodigo" class="invalid-feedback">Escribe el código de tu nota de venta.</div>
+      <button type="submit" class="btn btn-espumon btn-grande w-100 mt-2">Consultar</button>
+    </form>
+
+    <!-- Aquí se muestra el resultado -->
+    <div id="resultado"></div>
+
+    <!-- Ayuda para encontrar el código -->
+    <section id="dondeCodigo" class="card mb-3">
+      <div class="card-body">
+        <h2 class="h6 fw-bold">¿Dónde está mi código?</h2>
+        <p class="mb-2 small">Está en la parte de arriba de tu nota de venta y también en la etiqueta de tu bolsa. Empieza con <strong>ESP-</strong> y tiene seis letras o números.</p>
+        <div class="border rounded p-2 bg-white small">
+          <div class="d-flex justify-content-between"><span>Nota de venta</span><strong>Código: ESP-7KQ2XM</strong></div>
+          <div class="text-secondary">Lavado por kilo · 6.0 kg · Recojo: turno tarde</div>
+        </div>
+      </div>
+    </section>
+    <p class="mb-5">¿Perdiste tu nota de venta? <a href="https://wa.me/51902848088?text=Hola%2C%20perd%C3%AD%20mi%20nota%20de%20venta" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>
+
+  </main>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a class="btn btn-whatsapp whatsapp-flotante fw-bold" href="https://wa.me/51902848088?text=Hola%2C%20quisiera%20hacer%20una%20consulta" target="_blank" rel="noopener">WhatsApp</a>
+
+  <!-- Pie de página -->
+  <footer class="bg-espumon text-white text-center py-3 small">
+    Lavandería El Espumón · Av. Sucre 927, Pueblo Libre, Lima<br>
+    <a class="link-light" href="gestion/index.html">Acceso del personal</a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script>
+    // Consultar el estado de un pedido con el código de la nota (HU01)
+    const form = document.getElementById("formConsulta");
+    const campo = document.getElementById("codigo");
+    const resultado = document.getElementById("resultado");
+
+    function mostrarPedido(codigo) {
+      const datos = leerDatos();
+      const p = buscarPedido(datos, codigo);
+
+      // Código no encontrado
+      if (!p) {
+        resultado.innerHTML = `
+          <div class="alert alert-danger border-3 border-start border-danger" role="alert">
+            <strong>No encontramos un pedido con ese código.</strong><br>
+            Revisa tu nota de venta o escríbenos por WhatsApp.
+          </div>
+          <a class="btn btn-whatsapp btn-grande w-100 mb-4" target="_blank" rel="noopener"
+             href="${enlaceWhatsApp(WHATSAPP_LOCAL, "Hola, no encuentro mi pedido " + codigo.toUpperCase())}">Escribir por WhatsApp</a>`;
+        return;
+      }
+
+      // Barra de estados
+      const pasos = ["Recibido", "En proceso", "Listo para recoger", "Entregado"];
+      let nivel = pasos.indexOf(p.estado);
+      if (p.estado === "En almacén") nivel = 2;
+      const barra = pasos.map((e, i) =>
+        `<li class="${i <= nivel ? "hecho" : ""}"><div class="punto"></div>${e}</li>`).join("");
+
+      // Mensaje principal según el estado
+      const turno = p.turno + " (" + TURNOS[p.turno].texto + ")";
+      let mensaje = "";
+      if (p.estado === "Listo para recoger") {
+        mensaje = `<strong>Tu ropa está lista.</strong><br>Recógela el ${fechaLarga(p.recojo)}, turno ${turno}.`;
+      } else if (p.estado === "Entregado") {
+        mensaje = `<strong>Este pedido ya fue entregado</strong> el ${fechaLarga(p.fechaEntrega)}.`;
+      } else if (p.estado === "En almacén") {
+        mensaje = `<strong>Tu pedido está en almacén.</strong><br>Pasaron más de ${DIAS_ALMACEN} días sin recogerlo. Puedes recogerlo en el horario de atención; se suma un cobro por almacenamiento.`;
+      } else {
+        mensaje = `<strong>Estamos trabajando en tu pedido.</strong><br>Estará listo el ${fechaLarga(p.recojo)}, turno ${turno}.`;
+      }
+      const porPagar = p.total - pagado(p);
+
+      resultado.innerHTML = `
+        <section class="card mb-3 border-2" style="border-color: var(--espumon)">
+          <div class="card-body">
+            <h2 class="h4 fw-bold">Pedido ${p.codigo}</h2>
+            <ul class="estados my-3">${barra}</ul>
+            <p class="small text-secondary">Si no se recoge en ${DIAS_ALMACEN} días, el pedido pasa a “En almacén”.</p>
+            <div class="alert alert-primary mb-3" role="status">${mensaje}</div>
+            <div class="d-flex justify-content-between border-bottom py-1"><span>Servicio</span><span>${p.servicio}</span></div>
+            <div class="d-flex justify-content-between border-bottom py-1"><span>Recojo</span><span>${fechaCorta(p.recojo)} · ${p.turno}</span></div>
+            <div class="d-flex justify-content-between py-1"><span>Por pagar</span><span>${porPagar > 0 ? soles(porPagar) : "Pagado"}</span></div>
+          </div>
+        </section>
+        <a class="btn btn-outline-espumon btn-grande w-100 mb-4" href="horario.html">Cómo llegar</a>`;
+      document.getElementById("dondeCodigo").classList.add("d-none");
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const codigo = campo.value.trim();
+      if (codigo === "") {
+        campo.classList.add("is-invalid");
+        return;
+      }
+      campo.classList.remove("is-invalid");
+      mostrarPedido(codigo);
+    });
+
+    // Si el enlace trae el código (por ejemplo, desde el mensaje de WhatsApp)
+    const desdeEnlace = new URLSearchParams(location.search).get("codigo");
+    if (desdeEnlace) {
+      campo.value = desdeEnlace;
+      mostrarPedido(desdeEnlace);
+    }
+  </script>
+</body>
+</html>
