@@ -82,6 +82,9 @@
       datos = leerDatos();
       const cola = datos.pedidos.filter(p => p.estado === "Recibido" || p.estado === "En proceso");
       cola.sort((a, b) => (estaAtrasado(b) - estaAtrasado(a)) || ordenRecojo(a, b));
+      // Contador para el operario: cuántos pedidos quedan y cuántos están atrasados
+      const atrasados = cola.filter(estaAtrasado).length;
+      document.getElementById("subtitulo").textContent = `${cola.length} ${cola.length === 1 ? "pedido" : "pedidos"} por lavar · ${atrasados} ${atrasados === 1 ? "atrasado" : "atrasados"}. Los atrasados aparecen primero.`;
       const filas = document.getElementById("filas");
       if (cola.length === 0) { filas.innerHTML = `<tr><td colspan="6" class="text-center text-secondary py-4">No hay pedidos por lavar.</td></tr>`; return; }
       filas.innerHTML = cola.map(p => `
