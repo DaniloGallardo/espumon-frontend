@@ -182,3 +182,15 @@ body {
 /* La opción elegida se mantiene oscura aunque el mouse siga encima */
 .btn-opcion:hover { background-color: #e8eef6; color: var(--espumon); border-color: var(--espumon); }
 .btn-check:checked + .btn-opcion:hover { background-color: var(--espumon-claro); color: #fff; }
+
+/* Mejoras tras la prueba de usabilidad */
+.portada-texto { font-size: 1.2rem; }
+.btn-principal { font-size: 1.35rem; font-weight: 700; border: 3px solid #ffc107; }
+.btn-principal:hover, .btn-principal:focus { border-color: #ffc107; }
+.ayuda-formato { font-size: 1rem; color: #344054; }
+.caja-observaciones { background: #fff8e1; border: 2px solid #f0b429; border-radius: .5rem; padding: .75rem; }
+.btn-turno { min-width: 130px; line-height: 1.2; padding-top: .45rem; padding-bottom: .45rem; }
+@media print {
+  .menu-lateral, #barraSuperior { display: none !important; }
+  .card { break-inside: avoid; }
+}
