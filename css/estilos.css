@@ -7,7 +7,7 @@
   --espumon: #1f3a5f;        /* azul de la marca */
   --espumon-claro: #2f5a8f;
   --fondo: #f4f7fb;
-  --whatsapp: #1f8f4e;
+  --whatsapp: #1a7f45;
 }
 
 body {
@@ -44,7 +44,7 @@ body {
   border-color: var(--whatsapp);
   color: #fff;
 }
-.btn-whatsapp:hover { background-color: #17703c; color: #fff; }
+.btn-whatsapp:hover { background-color: #146536; color: #fff; }
 
 .table-espumon th {
   background-color: var(--espumon);
@@ -113,7 +113,7 @@ body {
   background: #e9ecef;
   border: 2px dashed #adb5bd;
   border-radius: 0.5rem;
-  color: #6c757d;
+  color: #495057;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -194,3 +194,13 @@ body {
   .menu-lateral, #barraSuperior { display: none !important; }
   .card { break-inside: avoid; }
 }
+
+/* Contraste mínimo de 4.5:1 para el texto (WCAG 2.2, criterio 1.4.3), revisado con axe-core */
+:root {
+  --bs-link-color: #0a58ca;
+  --bs-link-color-rgb: 10, 88, 202;
+  --bs-link-hover-color: #084298;
+  --bs-link-hover-color-rgb: 8, 66, 152;
+  --bs-secondary-color: #565e64;
+}
+.text-secondary { color: #565e64 !important; }
