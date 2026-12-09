@@ -61,6 +61,11 @@
     let fotoTexto = null;
 
     document.getElementById("btnRegistrar").addEventListener("click", () => document.getElementById("formPrenda").classList.toggle("d-none"));
+    // Si se llega desde la cola con ?nueva=1, el formulario ya aparece abierto
+    if (new URLSearchParams(location.search).get("nueva") === "1") {
+      document.getElementById("formPrenda").classList.remove("d-none");
+      document.getElementById("descripcion").focus();
+    }
     document.getElementById("filtro").addEventListener("input", pintar);
 
     // La foto se reduce para que entre en el navegador
