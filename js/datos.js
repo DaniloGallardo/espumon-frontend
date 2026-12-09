@@ -128,6 +128,12 @@ function pagado(p) {
 function enlaceWhatsApp(celular, mensaje) {
   return "https://wa.me/" + celular + "?text=" + encodeURIComponent(mensaje);
 }
+// Convierte el texto que escribe el personal en texto seguro antes de mostrarlo en la página
+// (evita que un nombre u observación con etiquetas HTML se ejecute como código)
+function esc(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+}
+
 function nombreCorto(cliente) {
   return cliente.nombre.split(" ")[0];
 }
