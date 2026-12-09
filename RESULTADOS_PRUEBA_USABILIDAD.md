@@ -33,7 +33,7 @@ Tarea T21 del trabajo final de Diseño y Tecnologías UX (1FIS0282). Consolidado
 |---|---|---|
 | 80 % sin ayuda | 83.3 % (10 de 12) | Cumplida |
 | Menos de 2 minutos | Promedio 43.4 s; máximo 108 s | Cumplida |
-| Uno o ningún error por tarea | 8 de 9 tareas; la tarea 4 tuvo 2 errores | Corregida en la versión final |
+| Uno o ningún error por tarea | 8 de 9 tareas; la tarea 4 tuvo 2 errores | No cumplida (Corregida en la versión final) |
 | SUS de 68 o más | 83.0 | Cumplida |
 
 Las seis predicciones del plan se cumplieron.
