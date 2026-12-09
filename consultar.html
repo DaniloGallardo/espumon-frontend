@@ -37,8 +37,9 @@
     <p>Ingresa el código que aparece en tu nota de venta.</p>
 
     <form id="formConsulta" class="mb-3" novalidate>
-      <label for="codigo" class="form-label fw-semibold">Código del pedido</label>
-      <input type="text" id="codigo" class="form-control form-control-lg text-uppercase mb-1" placeholder="Ejemplo: ESP-7KQ2XM" autocomplete="off">
+      <label for="codigo" class="form-label fw-semibold mb-0">Código del pedido</label>
+      <div id="formatoCodigo" class="ayuda-formato mb-2">Empieza con ESP- y sigue con 6 letras o números. Ejemplo: <strong>ESP-7KQ2XM</strong></div>
+      <input type="text" id="codigo" class="form-control form-control-lg text-uppercase mb-1" placeholder="ESP-______" aria-describedby="formatoCodigo" autocomplete="off">
       <div id="ayudaCodigo" class="invalid-feedback">Escribe el código de tu nota de venta.</div>
       <button type="submit" class="btn btn-espumon btn-grande w-100 mt-2">Consultar</button>
     </form>
