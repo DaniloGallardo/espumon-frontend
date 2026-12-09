@@ -2,9 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; frame-src https://www.google.com https://maps.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestión El Espumón | Registrar pedido</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="../css/estilos.css">
 </head>
 <body>
@@ -107,7 +109,7 @@
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
   <script src="../js/datos.js"></script>
   <script src="js/interno.js"></script>
   <script>
@@ -142,7 +144,7 @@
         c.nombre.toLowerCase().includes(texto) || (digitos.length >= 3 && c.celular.includes(digitos))).slice(0, 5);
       encontrados.forEach(c => {
         lista.innerHTML += `<button type="button" class="list-group-item list-group-item-action d-flex justify-content-between" onclick="elegirCliente(${c.id})">
-          <span>${c.nombre}</span><span class="text-secondary">${c.celular.slice(0, 3)} *** ${c.celular.slice(6)}</span></button>`;
+          <span>${esc(c.nombre)}</span><span class="text-secondary">${esc(c.celular.slice(0, 3))} *** ${esc(c.celular.slice(6))}</span></button>`;
       });
       lista.innerHTML += `<div class="list-group-item d-flex justify-content-between align-items-center">
         <span class="text-secondary">¿No aparece?</span>
@@ -157,7 +159,7 @@
       busca.classList.remove("is-invalid");
       document.getElementById("cajaNuevo").classList.add("d-none");
       const caja = document.getElementById("clienteElegido");
-      caja.innerHTML = `Cliente: <strong>${c.nombre}</strong> · ${c.celular} <a href="#" class="ms-2" onclick="cambiarCliente()">Cambiar</a>`;
+      caja.innerHTML = `Cliente: <strong>${esc(c.nombre)}</strong> · ${esc(c.celular)} <a href="#" class="ms-2" onclick="cambiarCliente()">Cambiar</a>`;
       caja.classList.remove("d-none");
     }
     function cambiarCliente() {
@@ -239,7 +241,7 @@
       const recojo = dia.value ? fechaLarga(dia.value) : "sin día";
       document.getElementById("verificacion").innerHTML =
         `<div>Recojo: <strong>${recojo}</strong> · turno <strong>${t ? t.value : "sin elegir"}</strong></div>` +
-        (obs ? `<div>Observaciones: <strong>${obs.replace(/</g, "&lt;")}</strong></div>`
+        (obs ? `<div>Observaciones: <strong>${esc(obs)}</strong></div>`
              : `<div class="text-warning-emphasis fw-semibold">Sin observaciones de la ropa. ¿La revisaste?</div>`);
     }
     ["dia", "observaciones"].forEach(id => document.getElementById(id).addEventListener("input", verificar));
@@ -296,11 +298,11 @@
       document.getElementById("notaVenta").innerHTML = `
         <div class="fw-bold fs-5 mb-2">Nota de venta · El Espumón</div>
         ${fila("Código", "<strong class='fs-5'>" + p.codigo + "</strong>")}
-        ${fila("Cliente", c.nombre)}
+        ${fila("Cliente", esc(c.nombre))}
         ${fila("Servicio", p.servicio + " · " + unidad(p))}
         ${fila("Recojo", "<strong>" + fechaCorta(p.recojo) + " · turno " + p.turno + "</strong>")}
         ${fila("Total", soles(p.total) + " · " + (saldo <= 0 ? "Pagado" : (pagado(p) > 0 ? "Saldo " + soles(saldo) : "Pendiente")))}
-        ${p.observaciones ? fila("Observaciones", p.observaciones) : ""}
+        ${p.observaciones ? fila("Observaciones", esc(p.observaciones)) : ""}
         <div class="small text-secondary mt-2">Consulta tu pedido en la web de El Espumón con tu código.</div>`;
       document.getElementById("etiqueta").innerHTML = `
         <div class="codigo-grande">${p.codigo}</div>
