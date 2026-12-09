@@ -31,7 +31,7 @@
               <div class="fw-semibold mb-2">Nuevo cliente</div>
               <div class="row g-2">
                 <div class="col-sm-6"><input type="text" id="nuevoNombre" class="form-control" placeholder="Nombre y apellido"><div class="invalid-feedback">Escribe el nombre.</div></div>
-                <div class="col-sm-6"><input type="tel" id="nuevoCelular" class="form-control" placeholder="Celular (9 dígitos)" maxlength="9"><div class="invalid-feedback">El celular debe tener 9 dígitos.</div></div>
+                <div class="col-sm-6"><input type="tel" id="nuevoCelular" class="form-control" placeholder="Celular (9 dígitos)" maxlength="11"><div class="invalid-feedback">El celular debe tener 9 dígitos.</div></div>
               </div>
               <button type="button" class="btn btn-espumon mt-2" id="guardarCliente">Guardar cliente</button>
             </div>
@@ -43,8 +43,11 @@
             <input type="number" id="cantidad" class="form-control form-control-lg" min="0" step="0.1" placeholder="Ejemplo: 6.0">
             <div class="invalid-feedback">Ingresa una cantidad mayor que cero.</div>
 
-            <label for="observaciones" class="form-label fw-semibold mt-3">Observaciones de la ropa</label>
-            <input type="text" id="observaciones" class="form-control" placeholder="Manchas previas, prendas dañadas, objetos en bolsillos…">
+            <div class="caja-observaciones mt-3">
+              <label for="observaciones" class="form-label fw-bold mb-1">Observaciones de la ropa</label>
+              <div id="ayudaObservaciones" class="small mb-2">Revisa la ropa delante del cliente y anota manchas, prendas dañadas u objetos en los bolsillos.</div>
+              <textarea id="observaciones" class="form-control form-control-lg" rows="2" aria-describedby="ayudaObservaciones" placeholder="Ejemplo: camisa con mancha en el cuello"></textarea>
+            </div>
           </div>
 
           <div class="col-lg-6">
@@ -54,11 +57,10 @@
 
             <div class="form-label fw-semibold mt-3">Turno de recojo</div>
             <div class="d-flex gap-2 flex-wrap" id="turnos">
-              <input type="radio" class="btn-check" name="turno" id="t1" value="mañana"><label class="btn btn-opcion" for="t1">Mañana</label>
-              <input type="radio" class="btn-check" name="turno" id="t2" value="tarde"><label class="btn btn-opcion" for="t2">Tarde</label>
-              <input type="radio" class="btn-check" name="turno" id="t3" value="noche"><label class="btn btn-opcion" for="t3">Noche</label>
+              <input type="radio" class="btn-check" name="turno" id="t1" value="mañana"><label class="btn btn-opcion btn-turno" for="t1"><span class="fw-bold">Mañana</span><span class="d-block small">9:00 a. m.–1:00 p. m.</span></label>
+              <input type="radio" class="btn-check" name="turno" id="t2" value="tarde"><label class="btn btn-opcion btn-turno" for="t2"><span class="fw-bold">Tarde</span><span class="d-block small">1:00–5:00 p. m.</span></label>
+              <input type="radio" class="btn-check" name="turno" id="t3" value="noche"><label class="btn btn-opcion btn-turno" for="t3"><span class="fw-bold">Noche</span><span class="d-block small">5:00–8:00 p. m.</span></label>
             </div>
-            <div class="small text-secondary mt-1">Mañana: 9:00 a. m.–1:00 p. m. · Tarde: 1:00–5:00 p. m. · Noche: 5:00–8:00 p. m.</div>
             <div id="errorTurno" class="text-danger small d-none">Elige el turno de recojo.</div>
 
             <div class="form-label fw-semibold mt-3">Pago</div>
@@ -81,6 +83,7 @@
               <div class="border rounded p-2 flex-grow-1 bg-white">
                 <div class="d-flex justify-content-between align-items-center"><span class="fw-semibold">Total</span><span class="fs-4 fw-bold" id="total">S/ 0.00</span></div>
                 <div class="small text-secondary" id="detalleTotal">—</div>
+                <div class="small mt-1" id="verificacion" aria-live="polite"></div>
               </div>
               <button type="submit" class="btn btn-espumon btn-grande px-3">Registrar e imprimir nota</button>
             </div>
@@ -134,8 +137,9 @@
       const texto = busca.value.trim().toLowerCase();
       lista.innerHTML = "";
       if (texto.length < 2) return;
+      const digitos = texto.replace(/\D/g, ""); // el celular se acepta con o sin espacios
       const encontrados = datos.clientes.filter(c =>
-        c.nombre.toLowerCase().includes(texto) || c.celular.includes(texto)).slice(0, 5);
+        c.nombre.toLowerCase().includes(texto) || (digitos.length >= 3 && c.celular.includes(digitos))).slice(0, 5);
       encontrados.forEach(c => {
         lista.innerHTML += `<button type="button" class="list-group-item list-group-item-action d-flex justify-content-between" onclick="elegirCliente(${c.id})">
           <span>${c.nombre}</span><span class="text-secondary">${c.celular.slice(0, 3)} *** ${c.celular.slice(6)}</span></button>`;
@@ -174,7 +178,8 @@
       const celular = document.getElementById("nuevoCelular");
       let ok = true;
       if (nombre.value.trim().length < 3) { nombre.classList.add("is-invalid"); ok = false; } else nombre.classList.remove("is-invalid");
-      if (!/^9[0-9]{8}$/.test(celular.value.trim())) { celular.classList.add("is-invalid"); ok = false; } else celular.classList.remove("is-invalid");
+      celular.value = celular.value.replace(/\D/g, "");
+      if (!/^9[0-9]{8}$/.test(celular.value)) { celular.classList.add("is-invalid"); ok = false; } else celular.classList.remove("is-invalid");
       if (!ok) return;
       const nuevo = { id: datos.siguienteCliente++, nombre: nombre.value.trim(), celular: celular.value.trim(), registro: hoyISO() };
       datos.clientes.push(nuevo);
@@ -226,6 +231,20 @@
     // Al corregir un campo se quita la marca roja
     ["cantidad", "dia", "adelanto"].forEach(id => document.getElementById(id).addEventListener("input", function () { this.classList.remove("is-invalid"); }));
     document.querySelectorAll("input[name=turno]").forEach(r => r.addEventListener("change", () => document.getElementById("errorTurno").classList.add("d-none")));
+
+    // Verificación antes de guardar: día, turno y observaciones a la vista
+    function verificar() {
+      const t = document.querySelector("input[name=turno]:checked");
+      const obs = document.getElementById("observaciones").value.trim();
+      const recojo = dia.value ? fechaLarga(dia.value) : "sin día";
+      document.getElementById("verificacion").innerHTML =
+        `<div>Recojo: <strong>${recojo}</strong> · turno <strong>${t ? t.value : "sin elegir"}</strong></div>` +
+        (obs ? `<div>Observaciones: <strong>${obs.replace(/</g, "&lt;")}</strong></div>`
+             : `<div class="text-warning-emphasis fw-semibold">Sin observaciones de la ropa. ¿La revisaste?</div>`);
+    }
+    ["dia", "observaciones"].forEach(id => document.getElementById(id).addEventListener("input", verificar));
+    document.querySelectorAll("input[name=turno]").forEach(r => r.addEventListener("change", verificar));
+    verificar();
 
     // Registrar
     document.getElementById("formPedido").addEventListener("submit", function (e) {

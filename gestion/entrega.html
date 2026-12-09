@@ -50,7 +50,8 @@
 
       // Cliente sin nota: buscar por celular o parte del nombre
       const t = texto.toLowerCase();
-      const clientes = datos.clientes.filter(c => c.nombre.toLowerCase().includes(t) || c.celular.includes(t)).map(c => c.id);
+      const digitos = texto.replace(/\D/g, ""); // el celular se acepta con o sin espacios
+      const clientes = datos.clientes.filter(c => c.nombre.toLowerCase().includes(t) || (digitos.length >= 3 && c.celular.includes(digitos))).map(c => c.id);
       const pendientes = datos.pedidos.filter(p => clientes.includes(p.cliente) && p.estado !== "Entregado");
       if (pendientes.length === 0) {
         avisar("No encontramos pedidos pendientes con ese código, celular o nombre.", "warning");
